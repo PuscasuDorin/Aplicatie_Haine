@@ -1282,34 +1282,43 @@ function bindEvents() {
     const ch = 640;
     const centerX = cw / 2;
     const items = currentSwipeCombo.map((c, idx) => {
-      let x = centerX - 110;
-      let y = 40;
-      let w = 220;
-      let h = 220;
-      if (c.category === 'pantaloni') {
-        y = 240;
+      let x = centerX - 108;
+      let y = 18;
+      let w = 215;
+      let h = 205;
+      let z = idx + 1;
+      if (c.category === 'topuri') {
+        z = 2;
+      } else if (c.category === 'pantaloni') {
+        y = 222;
+        h = 265;
+        z = 1;
       } else if (c.category === 'rochii') {
-        x = centerX - 125;
-        y = 55;
-        w = 250;
-        h = 270;
+        x = centerX - 110;
+        y = 35;
+        w = 220;
+        h = 320;
+        z = 2;
       } else if (c.category === 'jachete') {
-        x = centerX + 100;
-        y = 50;
-        w = 205;
-        h = 210;
-      } else if (c.category === 'incaltaminte') {
-        x = centerX - 80;
-        y = 460;
-        w = 165;
-        h = 150;
+        x = centerX + 95;
+        y = 30;
+        w = 200;
+        h = 205;
+        z = 3;
+      } else if (['adidasi', 'pantofi', 'incaltaminte'].includes(c.category)) {
+        x = centerX - 75;
+        y = 495;
+        w = 150;
+        h = 115;
+        z = 2;
       } else if (c.category === 'accesorii') {
-        x = 50;
-        y = 90;
-        w = 145;
-        h = 145;
+        x = 35;
+        y = 55;
+        w = 120;
+        h = 120;
+        z = 4;
       }
-      return { uid: uid('ci'), clothingId: c.id, x, y, width: w, height: h, zIndex: idx + 1 };
+      return { uid: uid('ci'), clothingId: c.id, x, y, width: w, height: h, zIndex: z };
     });
 
     const outfit = {
