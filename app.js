@@ -1183,8 +1183,16 @@ function bindEvents() {
   const swipeStage = document.getElementById('swipe-stage');
   const swipeTags = document.getElementById('swipe-items-tags');
   let currentSwipeCombo = [];
+  let rejectedSwipeKeys = new Set(JSON.parse(localStorage.getItem('garderoba_rejected_swipes') || '[]'));
 
-  function generateSwipeCombo() {
+  function getComboKey(combo) {
+    return combo
+      .map((c) => c.id)
+      .sort()
+      .join('|');
+  }
+
+  function buildRandomSwipeCombo() {
     const byCat = (cat) => state.clothes.filter((c) => c.category === cat);
     const pick = (arr) => (arr.length ? arr[Math.floor(Math.random() * arr.length)] : null);
     const combo = [];
@@ -1193,7 +1201,7 @@ function bindEvents() {
     const tops = byCat('topuri');
     const bottoms = byCat('pantaloni');
     const jackets = byCat('jachete');
-    const shoes = byCat('incaltaminte');
+    const shoes = state.clothes.filter((c) => ['adidasi', 'pantofi', 'incaltaminte'].includes(c.category));
     const accessories = byCat('accesorii');
 
     const useDress = dresses.length > 0 && (tops.length === 0 || bottoms.length === 0 || Math.random() < 0.35);
@@ -1214,7 +1222,50 @@ function bindEvents() {
     if (combo.length === 0 && state.clothes.length > 0) {
       combo.push(pick(state.clothes));
     }
-    currentSwipeCombo = combo.filter(Boolean);
+    return combo.filter(Boolean);
+  }
+
+  function rejectAndNextSwipe() {
+    if (currentSwipeCombo.length > 0) {
+      rejectedSwipeKeys.add(getComboKey(currentSwipeCombo));
+      localStorage.setItem('garderoba_rejected_swipes', JSON.stringify([...rejectedSwipeKeys]));
+    }
+    generateSwipeCombo();
+  }
+
+  function generateSwipeCombo() {
+    const prevKey = currentSwipeCombo.length ? getComboKey(currentSwipeCombo) : '';
+    let candidate = [];
+    let found = false;
+
+    for (let attempt = 0; attempt < 50; attempt++) {
+      candidate = buildRandomSwipeCombo();
+      const key = getComboKey(candidate);
+      if (key && !rejectedSwipeKeys.has(key) && key !== prevKey) {
+        found = true;
+        break;
+      }
+    }
+
+    if (!found) {
+      currentSwipeCombo = [];
+      swipeStage.innerHTML = `<div style="text-align:center; padding:1.5rem;">
+        <p class="muted" style="margin-bottom:0.75rem;">Ai parcurs toate combinațiile noi disponibile!</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-swipes-btn">Resetează combinațiile respinse</button>
+      </div>`;
+      swipeTags.innerHTML = '';
+      const resetBtn = document.getElementById('reset-swipes-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          rejectedSwipeKeys.clear();
+          localStorage.removeItem('garderoba_rejected_swipes');
+          generateSwipeCombo();
+        });
+      }
+      return;
+    }
+
+    currentSwipeCombo = candidate;
 
     swipeStage.innerHTML = currentSwipeCombo
       .map(
@@ -1294,7 +1345,7 @@ function bindEvents() {
   swipeModal.addEventListener('click', (e) => {
     if (e.target === swipeModal) swipeModal.classList.add('hidden');
   });
-  document.getElementById('swipe-skip-btn').addEventListener('click', generateSwipeCombo);
+  document.getElementById('swipe-skip-btn').addEventListener('click', rejectAndNextSwipe);
   document.getElementById('swipe-like-btn').addEventListener('click', saveSwipeCombo);
 
   // Real touch swipe gestures on #swipe-stage
@@ -1344,7 +1395,7 @@ function bindEvents() {
       setTimeout(() => {
         swipeStage.style.transform = '';
         swipeStage.style.opacity = '';
-        generateSwipeCombo();
+        rejectAndNextSwipe();
       }, 180);
     } else {
       swipeStage.style.transform = '';
@@ -1353,7 +1404,7 @@ function bindEvents() {
 
   document.addEventListener('keydown', (e) => {
     if (swipeModal.classList.contains('hidden')) return;
-    if (e.key === 'ArrowLeft') generateSwipeCombo();
+    if (e.key === 'ArrowLeft') rejectAndNextSwipe();
     else if (e.key === 'ArrowRight') saveSwipeCombo();
     else if (e.key === 'Escape') swipeModal.classList.add('hidden');
   });
