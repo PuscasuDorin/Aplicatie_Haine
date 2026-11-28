@@ -234,10 +234,14 @@
       <form id="add-item-form" class="modal-body">
         <div class="upload-zone" id="upload-zone">
           <input type="file" id="item-image-input" accept="image/*" hidden />
+          <input type="file" id="item-camera-input" accept="image/*" capture="environment" hidden />
           <div id="upload-prompt" class="upload-prompt">
             <div class="upload-icon">📷</div>
             <p><strong>Click pentru a alege o poză</strong> sau trage imaginea aici</p>
             <span class="muted">JPG, PNG, WEBP — se optimizează automat</span>
+            <div style="margin-top:0.75rem;">
+              <button type="button" class="btn btn-primary btn-sm" id="take-photo-btn">📸 Fă poză cu camera</button>
+            </div>
           </div>
           <div id="upload-preview-wrap" class="upload-preview-wrap hidden">
             <div class="preview-img-box">
@@ -419,8 +423,8 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="db.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="db.js?v=7"></script>
+  <script src="app.js?v=7"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

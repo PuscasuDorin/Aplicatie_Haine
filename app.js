@@ -941,8 +941,20 @@ function bindEvents() {
   });
 
   // Upload zone
+  const cameraInput = document.getElementById('item-camera-input');
+  const takePhotoBtn = document.getElementById('take-photo-btn');
+  takePhotoBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cameraInput.click();
+  });
+  cameraInput.addEventListener('change', (e) => {
+    if (e.target.files?.[0]) handleSelectedFile(e.target.files[0]);
+    cameraInput.value = '';
+  });
+
   els.uploadZone.addEventListener('click', (e) => {
     if (
+      e.target.closest('#take-photo-btn') ||
       e.target.closest('#remove-bg-btn') ||
       e.target.closest('#auto-crop-btn') ||
       e.target.closest('#manual-crop-btn') ||
