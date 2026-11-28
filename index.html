@@ -42,6 +42,7 @@
       </nav>
 
       <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="open-backup-modal-btn" title="Salvează sau încarcă backup">💾 Backup</button>
         <button class="btn btn-secondary btn-sm" id="open-batch-modal-btn" title="Încarcă mai multe poze odată">📦 Încărcare multiplă</button>
         <button class="btn btn-primary" id="open-add-modal-btn">+ Adaugă Haină</button>
       </div>
@@ -421,11 +422,27 @@
     </div>
   </div>
 
+  <!-- BACKUP MODAL -->
+  <div id="backup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 id="backup-modal-title">💾 Backup Garderobă</h3>
+        <button class="icon-btn" id="close-backup-modal-btn" aria-label="Închide">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Salvează toate hainele și outfit-urile într-un fișier (pe telefon în Fișiere / iCloud) ca să le poți restaura oricând sau muta pe alt dispozitiv.</p>
+        <button type="button" class="btn btn-primary" id="export-backup-btn">⬇️ Descarcă Backup (.json)</button>
+        <input type="file" id="import-backup-input" accept="application/json,.json" hidden />
+        <button type="button" class="btn btn-secondary" id="import-backup-btn">⬆️ Încarcă Backup (.json)</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="db.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="db.js?v=9"></script>
+  <script src="app.js?v=9"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

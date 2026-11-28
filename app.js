@@ -1866,4 +1866,77 @@ document.getElementById('outfit-photo-modal').addEventListener('click', (e) => {
   if (e.target.id === 'outfit-photo-modal') e.target.classList.add('hidden');
 });
 
+function bindBackupModal() {
+  const modal = document.getElementById('backup-modal');
+  const exportBtn = document.getElementById('export-backup-btn');
+  const importBtn = document.getElementById('import-backup-btn');
+  const importInput = document.getElementById('import-backup-input');
+
+  document.getElementById('open-backup-modal-btn').addEventListener('click', () => modal.classList.remove('hidden'));
+  document.getElementById('close-backup-modal-btn').addEventListener('click', () => modal.classList.add('hidden'));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.add('hidden');
+  });
+
+  exportBtn.addEventListener('click', () => {
+    const payload = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      clothes: state.clothes,
+      outfits: state.outfits,
+    };
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `garderoba-backup-${dateStr}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Backup descărcat (${state.clothes.length} haine, ${state.outfits.length} outfit-uri)!`);
+  });
+
+  importBtn.addEventListener('click', () => importInput.click());
+
+  importInput.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    importInput.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!Array.isArray(data.clothes) && !Array.isArray(data.outfits)) {
+        showToast('Fișierul de backup nu este valid.');
+        return;
+      }
+      let addedClothes = 0;
+      let addedOutfits = 0;
+      for (const c of data.clothes || []) {
+        if (c && c.id && c.image) {
+          await GarderobaDB.saveClothing(c);
+          addedClothes++;
+        }
+      }
+      for (const o of data.outfits || []) {
+        if (o && o.id && Array.isArray(o.items)) {
+          await GarderobaDB.saveOutfit(o);
+          addedOutfits++;
+        }
+      }
+      state.clothes = await GarderobaDB.getAllClothes();
+      state.outfits = await GarderobaDB.getAllOutfits();
+      els.outfitsCount.textContent = state.outfits.length;
+      renderWardrobe();
+      if (state.activeView === 'builder') renderBuilderPicker();
+      if (state.activeView === 'outfits') renderOutfits();
+      modal.classList.add('hidden');
+      showToast(`Backup restaurat: ${addedClothes} haine și ${addedOutfits} outfit-uri!`);
+    } catch (err) {
+      console.error(err);
+      showToast('Nu am putut citi fișierul de backup.');
+    }
+  });
+}
+
+bindBackupModal();
 init();
