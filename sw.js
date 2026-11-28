@@ -1,4 +1,4 @@
-const CACHE_NAME = 'garderoba-mea-v1';
+const CACHE_NAME = 'garderoba-mea-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,8 @@ const ASSETS = [
   './app.js',
   './app.js?v=6',
   './manifest.json',
-  './icon.svg',
+  './icon-180.png',
+  './icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
