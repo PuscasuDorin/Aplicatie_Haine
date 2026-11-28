@@ -1,13 +1,13 @@
-const CACHE_NAME = 'garderoba-mea-v4';
+const CACHE_NAME = 'garderoba-mea-v5';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
-  './styles.css?v=7',
+  './styles.css?v=8',
   './db.js',
-  './db.js?v=7',
+  './db.js?v=8',
   './app.js',
-  './app.js?v=7',
+  './app.js?v=8',
   './manifest.json',
   './icon-180.png',
   './icon-512.png',

@@ -593,8 +593,39 @@ select:focus {
   background-color: #fcfbf9;
   background-image: radial-gradient(#e7e2da 1px, transparent 1px);
   background-size: 16px 16px;
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: var(--radius);
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform 0.22s ease, border-color 0.15s ease, opacity 0.2s ease;
+  will-change: transform;
+}
+
+.swipe-stage.swiping {
+  transition: none;
+}
+
+.swipe-stage.swipe-right-hint {
+  border-color: #15803d;
+}
+
+.swipe-stage.swipe-left-hint {
+  border-color: #dc2626;
+}
+
+.swipe-hint-mobile {
+  display: none;
+}
+
+@media (max-width: 600px), (pointer: coarse) {
+  .swipe-actions,
+  .swipe-hint-desktop {
+    display: none;
+  }
+
+  .swipe-hint-mobile {
+    display: block;
+  }
 }
 
 .swipe-piece {

@@ -1297,6 +1297,60 @@ function bindEvents() {
   document.getElementById('swipe-skip-btn').addEventListener('click', generateSwipeCombo);
   document.getElementById('swipe-like-btn').addEventListener('click', saveSwipeCombo);
 
+  // Real touch swipe gestures on #swipe-stage
+  let swipeStartX = 0;
+  let swipeDx = 0;
+  let isSwiping = false;
+
+  swipeStage.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!e.touches.length) return;
+      isSwiping = true;
+      swipeStartX = e.touches[0].clientX;
+      swipeDx = 0;
+      swipeStage.classList.add('swiping');
+    },
+    { passive: true }
+  );
+
+  swipeStage.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!isSwiping || !e.touches.length) return;
+      swipeDx = e.touches[0].clientX - swipeStartX;
+      swipeStage.style.transform = `translateX(${swipeDx}px) rotate(${swipeDx * 0.045}deg)`;
+      swipeStage.classList.toggle('swipe-right-hint', swipeDx > 40);
+      swipeStage.classList.toggle('swipe-left-hint', swipeDx < -40);
+    },
+    { passive: true }
+  );
+
+  swipeStage.addEventListener('touchend', () => {
+    if (!isSwiping) return;
+    isSwiping = false;
+    swipeStage.classList.remove('swiping', 'swipe-right-hint', 'swipe-left-hint');
+    if (swipeDx > 75) {
+      swipeStage.style.transform = 'translateX(120%) rotate(14deg)';
+      swipeStage.style.opacity = '0';
+      setTimeout(() => {
+        swipeStage.style.transform = '';
+        swipeStage.style.opacity = '';
+        saveSwipeCombo();
+      }, 180);
+    } else if (swipeDx < -75) {
+      swipeStage.style.transform = 'translateX(-120%) rotate(-14deg)';
+      swipeStage.style.opacity = '0';
+      setTimeout(() => {
+        swipeStage.style.transform = '';
+        swipeStage.style.opacity = '';
+        generateSwipeCombo();
+      }, 180);
+    } else {
+      swipeStage.style.transform = '';
+    }
+  });
+
   document.addEventListener('keydown', (e) => {
     if (swipeModal.classList.contains('hidden')) return;
     if (e.key === 'ArrowLeft') generateSwipeCombo();
