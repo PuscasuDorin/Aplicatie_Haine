@@ -590,17 +590,18 @@ select:focus {
 
 .swipe-stage {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  min-height: 320px;
-  padding: 1rem;
+  gap: 6px;
+  min-height: 360px;
+  padding: 0.85rem;
   background-color: #fcfbf9;
   background-image: radial-gradient(#e7e2da 1px, transparent 1px);
   background-size: 16px 16px;
   border: 2px solid var(--border);
   border-radius: var(--radius);
+  overflow: hidden;
   touch-action: pan-y;
   user-select: none;
   transition: transform 0.22s ease, border-color 0.15s ease, opacity 0.2s ease;
@@ -623,23 +624,13 @@ select:focus {
   display: none;
 }
 
-@media (max-width: 600px), (pointer: coarse) {
-  .swipe-actions,
-  .swipe-hint-desktop {
-    display: none;
-  }
-
-  .swipe-hint-mobile {
-    display: block;
-  }
-}
-
 .swipe-piece {
-  width: 155px;
-  height: 155px;
+  width: 160px;
+  height: 118px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .swipe-piece img {
@@ -653,6 +644,17 @@ select:focus {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
+}
+
+@media (max-width: 600px), (pointer: coarse) {
+  .swipe-actions,
+  .swipe-hint-desktop {
+    display: none !important;
+  }
+
+  .swipe-hint-mobile {
+    display: block;
+  }
 }
 
 .swipe-btn {
