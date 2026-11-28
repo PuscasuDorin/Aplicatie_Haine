@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Garderoba Mea — Studio de Outfit-uri</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#faf9f7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Garderoba Mea" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">✦</span>
+        <div>
+          <h1 class="brand-title">Garderoba Mea</h1>
+          <p class="brand-sub">Studio personal de outfit-uri</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Secțiuni aplicație">
+        <button class="nav-tab active" data-view="wardrobe" role="tab" aria-selected="true">
+          <span>Garderobă</span>
+          <span class="badge" id="wardrobe-count">0</span>
+        </button>
+        <button class="nav-tab" data-view="builder" role="tab" aria-selected="false">
+          <span>Creează Outfit</span>
+        </button>
+        <button class="nav-tab" data-view="outfits" role="tab" aria-selected="false">
+          <span>Outfit-uri</span>
+          <span class="badge" id="outfits-count">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="open-batch-modal-btn" title="Încarcă mai multe poze odată">📦 Încărcare multiplă</button>
+        <button class="btn btn-primary" id="open-add-modal-btn">+ Adaugă Haină</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: WARDROBE -->
+    <section id="view-wardrobe" class="view active" aria-label="Garderobă">
+      <div class="section-header">
+        <div>
+          <h2>Piesele tale vestimentare</h2>
+          <p class="muted">Încarcă poze cu hainele tale și organizează-le pe categorii.</p>
+        </div>
+        <div class="search-box">
+          <input type="search" id="wardrobe-search" placeholder="Caută după nume sau culoare..." aria-label="Caută haine" />
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <div class="chip-group" id="category-filters" role="group" aria-label="Filtrează după categorie">
+          <button class="chip active" data-category="all">Toate</button>
+          <button class="chip" data-category="topuri">Tricouri &amp; Topuri</button>
+          <button class="chip" data-category="pantaloni">Pantaloni &amp; Fuste</button>
+          <button class="chip" data-category="rochii">Rochii</button>
+          <button class="chip" data-category="jachete">Jachete</button>
+          <button class="chip" data-category="adidasi">Adidași</button>
+          <button class="chip" data-category="pantofi">Pantofi</button>
+          <button class="chip" data-category="accesorii">Accesorii</button>
+        </div>
+
+        <div class="filter-extras">
+          <select id="season-filter" aria-label="Filtrează după sezon">
+            <option value="all">Toate sezoanele</option>
+            <option value="primavara">Primăvară</option>
+            <option value="vara">Vară</option>
+            <option value="toamna">Toamnă</option>
+            <option value="iarna">Iarnă</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" id="fav-filter-btn" aria-pressed="false" title="Doar favorite">
+            ♡ Favorite
+          </button>
+        </div>
+      </div>
+
+      <div id="wardrobe-grid" class="wardrobe-grid"></div>
+
+      <div id="wardrobe-empty" class="empty-state hidden">
+        <div class="empty-icon">👗</div>
+        <h3>Garderoba ta este goală</h3>
+        <p>Adaugă primele poze cu hainele tale sau încarcă câteva piese demo pentru a testa creatorul de outfit-uri.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="empty-add-btn">+ Adaugă prima haină</button>
+          <button class="btn btn-secondary" id="load-demo-btn">Încarcă haine demo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: OUTFIT BUILDER -->
+    <section id="view-builder" class="view" aria-label="Creează Outfit">
+      <div class="builder-layout">
+        <!-- Left Picker -->
+        <aside class="builder-picker">
+          <div class="picker-header">
+            <h3>Alege piese</h3>
+            <select id="builder-category-filter" aria-label="Categorie piese">
+              <option value="all">Toate categoriile</option>
+              <option value="topuri">Tricouri &amp; Topuri</option>
+              <option value="pantaloni">Pantaloni &amp; Fuste</option>
+              <option value="rochii">Rochii</option>
+              <option value="jachete">Jachete</option>
+              <option value="adidasi">Adidași</option>
+              <option value="pantofi">Pantofi</option>
+              <option value="accesorii">Accesorii</option>
+            </select>
+            <div id="color-match-banner" class="color-match-banner hidden">
+              <div class="color-match-info">
+                <span id="color-match-swatch" class="color-swatch"></span>
+                <span id="color-match-text">Potriviri cromatice</span>
+              </div>
+              <button type="button" class="icon-btn" id="clear-color-match-btn" title="Oprește asistentul de culori">&times;</button>
+            </div>
+          </div>
+          <div id="builder-items-list" class="picker-grid"></div>
+        </aside>
+
+        <!-- Right Canvas & Controls -->
+        <div class="builder-stage-wrap">
+          <div class="builder-toolbar">
+            <div class="toolbar-left">
+              <input type="text" id="outfit-name-input" class="input-title" placeholder="Nume outfit (ex: Casual de weekend)" />
+              <select id="outfit-occasion-input" aria-label="Ocazie">
+                <option value="Casual">Casual</option>
+                <option value="Office">Office</option>
+                <option value="Elegant">Elegant</option>
+                <option value="Sport">Sport</option>
+                <option value="Seară">Seară</option>
+              </select>
+              <select id="outfit-season-input" aria-label="Sezon">
+                <option value="all">Toate sezoanele</option>
+                <option value="primavara">Primăvară</option>
+                <option value="vara">Vară</option>
+                <option value="toamna">Toamnă</option>
+                <option value="iarna">Iarnă</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn btn-secondary btn-sm" id="color-matcher-btn" title="Evidențiază hainele care se potrivesc cromatic cu piesa selectată">
+                🎨 Asistent Culori
+              </button>
+              <button class="btn btn-secondary btn-sm" id="swipe-mode-btn" title="Mod rapid de descoperit outfit-uri">
+                🔥 Mod Swipe
+              </button>
+              <button class="btn btn-secondary btn-sm" id="randomize-outfit-btn" title="Generează un outfit aleatoriu">
+                🎲 Aleatoriu
+              </button>
+              <button class="btn btn-ghost btn-sm" id="clear-canvas-btn">Golește</button>
+              <button class="btn btn-primary btn-sm" id="save-outfit-btn">Salvează Outfit</button>
+            </div>
+          </div>
+
+          <div class="canvas-container">
+            <div id="outfit-canvas" class="outfit-canvas" aria-label="Spațiu de lucru outfit">
+              <div id="canvas-selected-bar" class="canvas-selected-bar hidden">
+                <button type="button" class="canvas-ctrl-btn" id="toggle-bar-minimize-btn" title="Minimizează / Extinde bara">▾</button>
+                <span id="selected-item-label" class="selected-item-label">Piesă selectată</span>
+                <div class="bar-controls-group">
+                  <button type="button" class="canvas-ctrl-btn" data-ctrl="smaller" title="Micșorează">−</button>
+                  <button type="button" class="canvas-ctrl-btn" data-ctrl="bigger" title="Mărește">+</button>
+                  <button type="button" class="canvas-ctrl-btn" data-ctrl="front" title="Adu în față">↑</button>
+                  <button type="button" class="canvas-ctrl-btn" data-ctrl="back" title="Trimite în spate">↓</button>
+                </div>
+                <button type="button" class="canvas-ctrl-btn danger" data-ctrl="remove" title="Elimină">×</button>
+              </div>
+              <div id="canvas-placeholder" class="canvas-placeholder">
+                <span>✨</span>
+                <p>Apasă pe hainele din stânga pentru a le adăuga aici.<br />Le poți muta și redimensiona liber.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="canvas-hint">
+            <span>Trage piesele pentru a le poziționa • Folosește butoanele de pe piesa selectată pentru mărime și ordine</span>
+            <span id="canvas-item-count">0 piese pe planșă</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SAVED OUTFITS -->
+    <section id="view-outfits" class="view" aria-label="Outfit-uri salvate">
+      <div class="section-header">
+        <div>
+          <h2>Outfit-urile tale salvate</h2>
+          <p class="muted">Toate combinațiile tale preferate, gata de purtat.</p>
+        </div>
+        <div class="filter-extras">
+          <select id="outfits-occasion-filter" aria-label="Filtrează după ocazie">
+            <option value="all">Toate ocaziile</option>
+            <option value="Casual">Casual</option>
+            <option value="Office">Office</option>
+            <option value="Elegant">Elegant</option>
+            <option value="Sport">Sport</option>
+            <option value="Seară">Seară</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="outfits-grid" class="outfits-grid"></div>
+
+      <div id="outfits-empty" class="empty-state hidden">
+        <div class="empty-icon">✨</div>
+        <h3>Încă nu ai salvat niciun outfit</h3>
+        <p>Mergi în secțiunea „Creează Outfit”, combină hainele tale și salvează rezultatul.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="go-to-builder-btn">Creează primul outfit</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD CLOTHING MODAL -->
+  <div id="add-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="add-modal-title">Adaugă o haină nouă</h3>
+        <button class="icon-btn" id="close-add-modal-btn" aria-label="Închide">&times;</button>
+      </div>
+
+      <form id="add-item-form" class="modal-body">
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="item-image-input" accept="image/*" hidden />
+          <div id="upload-prompt" class="upload-prompt">
+            <div class="upload-icon">📷</div>
+            <p><strong>Click pentru a alege o poză</strong> sau trage imaginea aici</p>
+            <span class="muted">JPG, PNG, WEBP — se optimizează automat</span>
+          </div>
+          <div id="upload-preview-wrap" class="upload-preview-wrap hidden">
+            <div class="preview-img-box">
+              <img id="upload-preview-img" alt="Previzualizare haină" />
+              <div id="bg-removing-overlay" class="bg-removing-overlay hidden">
+                <div class="spinner"></div>
+                <span id="bg-removing-status">Se elimină fundalul...</span>
+              </div>
+            </div>
+            <div class="preview-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="remove-bg-btn">✂️ Scoate fundalul</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="auto-crop-btn" title="Taie automat marginile goale">🪄 Auto-Crop</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="manual-crop-btn" title="Decupează manual poza">📐 Crop</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="restore-original-btn">↩️ Original</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="change-photo-btn">Schimbă poza</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkbox-stack">
+          <label class="checkbox-row">
+            <input type="checkbox" id="auto-remove-bg-checkbox" checked />
+            <span>Scoate fundalul automat cu AI la încărcare</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="auto-crop-checkbox" checked />
+            <span>Auto-crop margini goale automat</span>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="item-name">Nume piesă *</label>
+            <input type="text" id="item-name" required placeholder="ex: Tricou alb basic, Blugi slim..." />
+          </div>
+
+          <div class="form-field">
+            <label for="item-category">Categorie *</label>
+            <select id="item-category" required>
+              <option value="topuri">Tricouri &amp; Topuri</option>
+              <option value="pantaloni">Pantaloni &amp; Fuste</option>
+              <option value="rochii">Rochii</option>
+              <option value="jachete">Jachete</option>
+              <option value="adidasi">Adidași</option>
+              <option value="pantofi">Pantofi</option>
+              <option value="accesorii">Accesorii</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="item-season">Sezon</label>
+            <select id="item-season">
+              <option value="all">Toate sezoanele</option>
+              <option value="primavara">Primăvară</option>
+              <option value="vara">Vară</option>
+              <option value="toamna">Toamnă</option>
+              <option value="iarna">Iarnă</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="item-style">Stil</label>
+            <select id="item-style">
+              <option value="casual">Casual</option>
+              <option value="sport">Sport</option>
+              <option value="elegant">Elegant</option>
+              <option value="office">Office</option>
+              <option value="versatil">Versatil (merge la orice)</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="item-color">Culoare (opțional)</label>
+            <input type="text" id="item-color" placeholder="ex: Alb, Negru, Bej..." />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancel-add-btn">Anulează</button>
+          <button type="submit" class="btn btn-primary">Salvează în garderobă</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BATCH UPLOAD MODAL -->
+  <div id="batch-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="batch-modal-title">
+    <div class="modal-card batch-card">
+      <div class="modal-header">
+        <h3 id="batch-modal-title">📦 Încărcare multiplă</h3>
+        <button class="icon-btn" id="close-batch-modal-btn" aria-label="Închide">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-zone" id="batch-upload-zone">
+          <input type="file" id="batch-files-input" accept="image/*" multiple hidden />
+          <div class="upload-prompt">
+            <div class="upload-icon">🖼️</div>
+            <p><strong>Click pentru a selecta mai multe poze</strong> sau trage-le aici</p>
+            <span class="muted">Poți selecta 5, 10 sau 20 de poze odată</span>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="batch-remove-bg-checkbox" checked />
+          <span>Scoate fundalul automat cu AI pentru fiecare poză</span>
+        </label>
+
+        <div id="batch-list" class="batch-list"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancel-batch-btn">Anulează</button>
+          <button type="button" class="btn btn-primary" id="save-batch-btn" disabled>Salvează toate (0)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWIPE MODE MODAL -->
+  <div id="swipe-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="swipe-modal-title">
+    <div class="modal-card swipe-card">
+      <div class="modal-header">
+        <h3 id="swipe-modal-title">🔥 Mod Swipe — Descoperă Outfit-uri</h3>
+        <button class="icon-btn" id="close-swipe-modal-btn" aria-label="Închide">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="swipe-stage" class="swipe-stage"></div>
+        <div id="swipe-items-tags" class="item-meta" style="justify-content:center;"></div>
+        <div class="swipe-actions">
+          <button type="button" class="btn swipe-btn swipe-skip" id="swipe-skip-btn" title="Săgeată stânga">
+            ✖️ Următorul
+          </button>
+          <button type="button" class="btn swipe-btn swipe-like" id="swipe-like-btn" title="Săgeată dreapta">
+            ❤️ Salvează
+          </button>
+        </div>
+        <p class="muted" style="text-align:center; font-size:0.78rem;">Poți folosi și tastele ← (următorul) și → (salvează)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANUAL CROP MODAL -->
+  <div id="crop-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="crop-modal-title">
+    <div class="modal-card crop-card">
+      <div class="modal-header">
+        <h3 id="crop-modal-title">📐 Decupează poza (Crop)</h3>
+        <button class="icon-btn" id="close-crop-modal-btn" aria-label="Închide">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="font-size:0.82rem;">Trage cu mouse-ul peste zona pe care vrei să o păstrezi.</p>
+        <div id="crop-stage" class="crop-stage">
+          <img id="crop-source-img" alt="Imagine de decupat" draggable="false" />
+          <div id="crop-selection" class="crop-selection hidden"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancel-crop-btn">Anulează</button>
+          <button type="button" class="btn btn-primary" id="apply-crop-btn" disabled>Aplică Crop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW OUTFIT AS PHOTO MODAL -->
+  <div id="outfit-photo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="outfit-photo-title">
+    <div class="modal-card outfit-photo-card">
+      <div class="modal-header">
+        <h3 id="outfit-photo-title">Previzualizare Outfit</h3>
+        <button class="icon-btn" id="close-outfit-photo-btn" aria-label="Închide">&times;</button>
+      </div>
+      <div class="modal-body" style="align-items:center;">
+        <img id="outfit-photo-img" class="outfit-photo-img" alt="Poză outfit" />
+        <div class="modal-footer" style="width:100%;">
+          <button type="button" class="btn btn-ghost" id="close-outfit-photo-btn-2">Închide</button>
+          <a id="download-outfit-photo-btn" class="btn btn-primary" download="outfit.png" style="text-decoration:none;">⬇️ Descarcă poza (PNG)</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="db.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
