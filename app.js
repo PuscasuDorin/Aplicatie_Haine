@@ -318,29 +318,26 @@ function addItemToCanvas(clothingId, customPos = null) {
   }
 
   const maxZ = state.canvasItems.reduce((m, it) => Math.max(m, it.zIndex || 1), 0);
+  const scale = Math.min(1, canvasH / 640);
   const defaultDims = {
-    topuri: { w: 220, h: 220, y: 24 },
-    jachete: { w: 230, h: 230, y: 24 },
-    pantaloni: { w: 220, h: 315, y: 242 },
-    rochii: { w: 230, h: 340, y: 45 },
-    adidasi: { w: 150, h: 115, y: 515 },
-    pantofi: { w: 150, h: 115, y: 515 },
-    incaltaminte: { w: 150, h: 115, y: 515 },
-    accesorii: { w: 130, h: 130, y: 55 },
+    topuri: { w: Math.round(215 * scale), h: Math.round(205 * scale), y: Math.round(18 * scale) },
+    jachete: { w: Math.round(225 * scale), h: Math.round(215 * scale), y: Math.round(18 * scale) },
+    pantaloni: { w: Math.round(215 * scale), h: Math.round(275 * scale), y: Math.round(220 * scale) },
+    rochii: { w: Math.round(220 * scale), h: Math.round(320 * scale), y: Math.round(35 * scale) },
+    adidasi: { w: Math.round(145 * scale), h: Math.round(110 * scale), y: Math.round(495 * scale) },
+    pantofi: { w: Math.round(145 * scale), h: Math.round(110 * scale), y: Math.round(495 * scale) },
+    incaltaminte: { w: Math.round(145 * scale), h: Math.round(110 * scale), y: Math.round(495 * scale) },
+    accesorii: { w: Math.round(120 * scale), h: Math.round(120 * scale), y: Math.round(45 * scale) },
   };
-  const dim = defaultDims[clothing.category] || { w: 220, h: 220, y: canvasH * 0.22 };
+  const dim = defaultDims[clothing.category] || { w: Math.round(200 * scale), h: Math.round(200 * scale), y: canvasH * 0.22 };
   const defaultW = replacedPos ? replacedPos.width : dim.w;
   const defaultH = replacedPos ? replacedPos.height : dim.h;
-  const x = customPos
-    ? customPos.x
-    : replacedPos
-      ? replacedPos.x
-      : Math.max(16, Math.min(canvasW - defaultW - 16, canvasW / 2 - defaultW / 2));
-  const y = customPos
-    ? customPos.y
-    : replacedPos
-      ? replacedPos.y
-      : Math.max(16, Math.min(canvasH - defaultH - 16, dim.y));
+  const defaultX =
+    clothing.category === 'accesorii'
+      ? Math.max(12, Math.min(canvasW - defaultW - 12, 16 + (state.canvasItems.length % 3) * 20))
+      : Math.max(12, Math.min(canvasW - defaultW - 12, canvasW / 2 - defaultW / 2));
+  const x = customPos ? customPos.x : replacedPos ? replacedPos.x : defaultX;
+  const y = customPos ? customPos.y : replacedPos ? replacedPos.y : Math.max(10, Math.min(canvasH - defaultH - 10, dim.y));
   const zIndex = customPos?.zIndex || replacedPos?.zIndex || maxZ + 1;
 
   const newItem = {
