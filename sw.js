@@ -1,16 +1,16 @@
-const CACHE_NAME = 'garderoba-mea-v11';
+const CACHE_NAME = 'garderoba-mea-v12';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './styles.css?v=14',
-  './db.js',
-  './db.js?v=13',
-  './app.js',
-  './app.js?v=13',
+  './css/styles.css',
+  './css/styles.css?v=15',
+  './js/db.js',
+  './js/db.js?v=15',
+  './js/app.js',
+  './js/app.js?v=15',
   './manifest.json',
-  './icon-180.png',
-  './icon-512.png',
+  './assets/icons/icon-180.png',
+  './assets/icons/icon-512.png',
   './apple-touch-icon.png',
 ];
 
